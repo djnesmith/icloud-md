@@ -59,7 +59,13 @@ icloud-md push
 - **Conflict-awareness**: If a note changed in iCloud
   since your last sync *and* you edited it locally, `pull` does a real
   three-way merge and only asks you to resolve the parts that actually
-  overlap — the rest merges automatically.
+  overlap — the rest merges automatically. A note you edited locally but
+  deleted on another device keeps your edits: `pull` stops tracking it, and
+  the next `push` creates it again as a new note (delete the file first if
+  you don't want it back). That includes a note someone else deleted from a
+  shared folder you can write to: it comes back in their folder. Where you
+  can't create notes, such as a read-only shared folder, `push` says so, and
+  you can move the file into one of your own folders.
 - **`git`-flavored CLI**: You're probably already familiar with what the
   various `git` commands do; that knowledge is most of what you need to
   know to use this tool.
@@ -346,6 +352,13 @@ resolution live.
   cleaning up notes this tool (or anything else) leaves in a broken state.
 - **`history`/`diff`/`revert`**, and push-time auto-merge via version
   history — the safety net for inspecting or undoing a bad edit.
+- **Apple's throttling is retried with bounded waits.** A long `push` can
+  receive `TRY_AGAIN_LATER` with a `Retry-After`. Database requests and
+  attachment downloads retry throttled responses up to five attempts.
+  Exponential backoff is capped at 30 seconds; longer server hints are
+  honoured up to five minutes per wait. Persistent throttling still fails
+  with advice to wait and check partial results before trying again.
+  Anything that isn't a throttle still fails on the first attempt.
 
 ## Where the title lives
 
